@@ -1,0 +1,11 @@
+﻿@{
+    ViewData["Title"] = "About Me";
+}
+
+@Html.Partial("_PartialAboutCard")
+
+<h4>Bài viết được xem nhiều nhất</h4>
+@await Component.InvokeAsync("MostViewedPosts", new { count = 5 })
+
+<h4>Bài viết mới nhất</h4>
+@await Component.InvokeAsync("LatestPosts", new { count = 5 })

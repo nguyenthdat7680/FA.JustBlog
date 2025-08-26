@@ -1,0 +1,37 @@
+﻿@{
+    Layout = "_layoutAdmin";
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Tên đăng nhập</th>
+            <th>Email</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Id</td>
+                <td>@user.UserName</td>
+                <td>@user.Email</td>
+                <td>
+                    <div class="d-flex gap-3">
+                        <form method="post" action="/AdminUser/UpdateStatus/@user.Id">
+                            <button type="submit" class="btn @(user.Status ? "btn-warning" : "btn-success")">
+                                @(user.Status ? "Mở Khóa" : "Khóa")
+                            </button>
+                        </form>
+                        <form method="post" asp-action="Delete" asp-controller="AdminUser" onsubmit="return confirm('Bạn có chắc chắn muốn xóa người dùng này?');">
+                            <input type="hidden" name="id" value="@user.Id" />
+                            <button type="submit" class="btn btn-danger">Xóa</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

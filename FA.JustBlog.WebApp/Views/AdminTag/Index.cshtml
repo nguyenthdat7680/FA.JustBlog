@@ -1,0 +1,32 @@
+﻿@model List<FA.JustBlog.Application.Dtos.TagDto.TagDto>
+@{
+    Layout = "_layoutAdmin";
+}
+<h2>Danh sách Tag</h2>
+
+<a href="@Url.Action("Create", "AdminTag")" class="btn btn-primary">Thêm Tag</a>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Tên</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var tag in Model)
+        {
+            <tr>
+                <td>@tag.Id</td>
+                <td>@tag.Name</td>
+                <td>
+                    <a href="@Url.Action("Edit", "AdminTag", new { id = tag.Id })" class="btn btn-warning">Sửa</a>
+                    <form method="post" action="@Url.Action("Delete", "AdminTag", new { id = tag.Id })" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

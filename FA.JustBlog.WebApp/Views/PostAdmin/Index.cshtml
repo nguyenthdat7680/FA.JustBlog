@@ -1,0 +1,130 @@
+﻿@{
+    Layout = "_layoutAdmin";
+}
+@model List<FA.JustBlog.Application.Dtos.PostDto.PostDto>
+
+<h2 class="mb-3">Quản lý Bài Viết</h2>
+
+<!-- Bộ lọc bài viết -->
+<div class="d-flex justify-content-between mb-3">
+    <div class="btn-group">
+        <button class="btn btn-primary filter-btn" data-status="">Tất cả</button>
+        <button class="btn btn-success filter-btn" data-status="true">Đã duyệt</button>
+        <button class="btn btn-warning filter-btn" data-status="false">Chưa duyệt</button>
+    </div>
+</div>
+
+<!-- Bảng danh sách bài viết -->
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Tiêu đề</th>
+                <th>Ngày đăng</th>
+                <th>Lượt xem</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody id="postListContainer">
+            @if (Model != null && Model.Any())
+            {
+                int index = 1;
+                @foreach (var post in Model)
+                {
+                    <tr>
+                        <td>@index</td>
+                        <td>
+                            <a href="@Url.Action("Details", "Post", new { id = post.Id })" class="text-decoration-none">
+                                @post.Title
+                            </a>
+                        </td>
+                        <td>@post.CreatedDate.ToString("dd/MM/yyyy")</td>
+                        <td>@post.ViewCount</td>
+                        <td>
+                            @if (post.Published)
+                            {
+                                <span class="badge bg-success">Đã duyệt</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Chưa duyệt</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="/PostAdmin/Edit/@post.Id" class="btn btn-warning btn-sm">✏ Sửa</a>
+                            <button class="btn btn-danger btn-sm" onclick="deletePost('@post.Id')">❌ Xóa</button>
+                        </td>
+                    </tr>
+                    index++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted">Không có bài viết nào.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+
+<script>
+    document.querySelectorAll(".filter-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            let status = this.getAttribute("data-status");
+
+            fetch(`/PostAdmin/FilterPosts?status=${status}`)
+                .then(response => response.json()) // Nhận dữ liệu JSON từ API
+                .then(posts => {
+                    let tbody = document.getElementById("postListContainer");
+                    tbody.innerHTML = ""; // Xóa dữ liệu cũ trước khi cập nhật
+
+                    if (posts.length > 0) {
+                        posts.forEach((post, index) => {
+                            let row = `<tr>
+                                <td>${index + 1}</td>
+                                <td><a href="/Post/Details/${post.id}" class="text-decoration-none">${post.title}</a></td>
+                                <td>${new Date(post.createdDate).toLocaleDateString("vi-VN")}</td>
+                                <td>${post.viewCount}</td>
+                                <td>
+                                    ${post.published ? `<span class="badge bg-success">Đã duyệt</span>` : `<span class="badge bg-warning text-dark">Chưa duyệt</span>`}
+                                </td>
+                                <td>
+                                    <a href="/PostAdmin/Edit/${post.id}" class="btn btn-warning btn-sm">✏ Sửa</a>
+                                    <button class="btn btn-danger btn-sm" onclick="deletePost('${post.id}')">❌ Xóa</button>
+                                </td>
+                            </tr>`;
+                            tbody.innerHTML += row; // Thêm dòng vào bảng
+                        });
+                    } else {
+                        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">Không có bài viết nào.</td></tr>`;
+                    }
+                })
+                .catch(error => console.error("Lỗi khi tải bài viết:", error));
+        });
+    });
+
+    function deletePost(postId) {
+        if (confirm("Bạn có chắc muốn xóa bài viết này không?")) {
+            fetch(`/PostAdmin/Delete/${postId}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert("Xóa thành công!");
+                    location.reload();
+                } else {
+                    alert("Xóa thất bại.");
+                }
+            })
+            .catch(error => console.error("Lỗi khi xóa bài viết:", error));
+        }
+    }
+</script>

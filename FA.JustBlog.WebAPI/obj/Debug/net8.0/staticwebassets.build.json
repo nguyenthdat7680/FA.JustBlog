@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "M4kidqjjHS11Jk/KctRSipr8Cx2/1RwU/4tf6zTyJHc=",
+  "Source": "FA.JustBlog.WebAPI",
+  "BasePath": "_content/FA.JustBlog.WebAPI",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}

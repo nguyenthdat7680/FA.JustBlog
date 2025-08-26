@@ -1,0 +1,87 @@
+﻿
+    <div class="row gx-2">
+       
+        <div class="col-lg-9"> 
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                    @await Component.InvokeAsync("Category")
+                </div>
+                @if (!string.IsNullOrEmpty(Context.Session.GetString("userId")))
+                {
+                    <a href="/Post/Create" class="btn btn-success btn-sm">✍️ Thêm bài viết</a>
+                }
+            </div>
+
+            <!-- Khu vực hiển thị bài viết -->
+            <div id="postListContainer" class="w-100">
+                @await Html.PartialAsync("~/Views/Shared/Components/Posts/_PostListPartial.cshtml")
+            </div>
+        </div>
+
+        <!-- Cột bên phải: Nội dung phụ chiếm 1/4 trang -->
+        <div class="col-lg-3"> <!-- Thay đổi từ col-lg-4 thành col-lg-3 -->
+            <div class="bg-light p-2 rounded shadow-sm"> <!-- Giảm padding để nhỏ gọn hơn -->
+                <h6 class="mt-2 fw-bold">📌 Giới thiệu về tôi</h6>
+                @Html.Partial("_PartialAboutCard")
+
+                <h6 class="mt-2 fw-bold">📈 Bài viết được xem nhiều nhất</h6>
+                <div class="small-scroll">
+                    @await Component.InvokeAsync("MostViewedPosts", new { count = 5 })
+                </div>
+
+                <h6 class="mt-2 fw-bold">🆕 Bài viết mới nhất</h6>
+                <div class="small-scroll">
+                    @await Component.InvokeAsync("LatestPosts", new { count = 5 })
+                </div>
+
+                <h6 class="mt-2 fw-bold">🏷️ Thẻ phổ biến</h6>
+                <div id="popularTagsContainer" class="small-scroll">
+                @await Html.PartialAsync("~/Views/Tag/_PopularTags.cshtml", new List<FA.JustBlog.Application.Dtos.TagDto.TagDto>())
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        loadPopularTags();
+        loadPosts();
+
+        function loadPopularTags() {
+            fetch("/Tag/PopularTags")
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById("popularTagsContainer").innerHTML = html;
+                })
+                .catch(error => console.error("Lỗi khi tải Popular Tags:", error));
+        }
+
+        function loadPosts(page = 1, categoryId = "") {
+            fetch(`/Post/LoadPostsByCategory?page=${page}&categoryId=${categoryId}`)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById("postListContainer").innerHTML = html;
+                })
+                .catch(error => console.error("Lỗi khi tải bài viết:", error));
+        }
+
+        // Gắn sự kiện thay đổi danh mục
+        document.getElementById("categoryFilter").addEventListener("change", function () {
+            let categoryId = this.value;
+            loadPosts(1, categoryId); // Reset về trang 1 khi chọn danh mục mới
+        });
+
+        // function loadFilteredPosts(status = "") {
+        //     fetch(`/PostAdmin/FilterPosts?status=${status}`)
+        //         .then(response => response.text())
+        //         .then(html => {
+        //             document.getElementById("postListContainer").innerHTML = html;
+        //         })
+        //         .catch(error => console.error("Lỗi khi tải bài viết:", error));
+        // }
+    });
+</script>
+
+

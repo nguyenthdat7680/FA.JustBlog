@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Đăng Nhập";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center">Đăng Nhập</h2>
+    <form method="post" action="/Auth/Login" class="w-50 mx-auto">
+        <div class="mb-3">
+            <label class="form-label">Tên đăng nhập</label>
+            <input type="text" class="form-control" name="username" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Mật khẩu</label>
+            <input type="password" class="form-control" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Đăng Nhập</button>
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger mt-3">@ViewBag.Error</div>
+        }
+    </form>
+
+    <p class="text-center mt-3">
+        Chưa có tài khoản? <a href="/User/Register" class="text-primary">Đăng ký ngay</a>
+    </p>
+</div>

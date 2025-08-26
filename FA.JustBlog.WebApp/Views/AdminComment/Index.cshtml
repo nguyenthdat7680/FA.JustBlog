@@ -1,0 +1,67 @@
+﻿@model List<FA.JustBlog.Application.Dtos.CommentDto.CommentDto>
+
+@{
+    Layout = "_layoutAdmin";
+    ViewData["Title"] = "Quản lý Bình luận";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3 text-primary">Quản lý Bình luận</h2>
+
+    <!-- Form tìm kiếm -->
+    <form method="get" id="searchForm" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="search" class="form-control" placeholder="Tìm kiếm bình luận..." value="@ViewData["Search"]">
+            <button type="submit" class="btn btn-primary">Tìm</button>
+        </div>
+    </form>
+
+    <!-- Bảng hiển thị bình luận -->
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Nội dung</th>
+                <th>Tác giả</th>
+                <th>Ngày tạo</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var comment in Model)
+                {
+                    <tr id="row_@comment.Id">
+                        <td>@comment.Content</td>
+                        <td>@comment.UserName</td>
+                        <td>@comment.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteComment('@comment.Id')">Xóa</button>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-center text-muted">Không có bình luận nào.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function deleteComment(commentId) {
+        if (confirm("Bạn có chắc chắn muốn xóa bình luận này không?")) {
+            fetch(`/AdminComment/Delete/${commentId}`, { method: 'POST' })
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById("row_" + commentId).remove();
+                    } else {
+                        alert("Xóa thất bại!");
+                    }
+                });
+        }
+    }
+</script>

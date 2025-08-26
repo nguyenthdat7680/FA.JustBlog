@@ -1,0 +1,28 @@
+﻿@model List<FA.JustBlog.Application.Dtos.CategoryDto.CategoryDto>
+@{
+    var selectedCategoryId = ViewBag.SelectedCategoryId as Guid?;
+}
+
+<select id="categoryDropdown" name="CategoryId" class="form-select">
+    <option value="">Tất cả danh mục</option>
+    @foreach (var category in Model)
+    {
+        <option value="@category.Id" selected="@(category.Id == selectedCategoryId ? "selected" : null)">
+            @category.Name
+        </option>
+    }
+</select>
+
+<script>
+    document.getElementById("categoryDropdown").addEventListener("change", function () {
+        var categoryId = this.value;
+
+        // Gửi yêu cầu đến server để lấy danh sách bài viết theo danh mục
+        fetch("/Post/LoadPostsByCategory?categoryId=" + encodeURIComponent(categoryId))
+        .then(response => response.text()) // Chuyển kết quả về dạng HTML
+        .then(html => {
+            document.getElementById("postListContainer").innerHTML = html; // Cập nhật danh sách bài viết
+        })
+        .catch(error => console.error("Lỗi khi tải bài viết:", error));
+    });
+</script>

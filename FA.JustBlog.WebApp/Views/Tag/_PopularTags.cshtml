@@ -1,0 +1,19 @@
+﻿@model List<FA.JustBlog.Application.Dtos.TagDto.TagDto>
+
+<div class="card mt-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Top 10 Tags</h5>
+    </div>
+    <div class="card-body">
+        <ul class="list-inline">
+            @foreach (var tag in Model)
+            {
+                <li class="list-inline-item">
+                    <a asp-controller="Tag" asp-action="PopularTags" asp-route-tag="@tag.Name" class="badge bg-info text-white">
+                        @tag.Name 
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+</div>

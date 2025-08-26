@@ -1,0 +1,234 @@
+﻿@model FA.JustBlog.Application.Dtos.PostDto.PostDto
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container px-4 px-lg-5">
+    <div class="row gx-4 gx-lg-5 justify-content-center">
+        <!-- Phần bài viết mở rộng, giữ nguyên kích thước chữ -->
+        <div class="col-md-12 col-lg-10 col-xl-9">
+            <h1 class="post-title fw-bold" style="font-size: 2.5rem;">@Model.Title</h1>
+            <p class="post-meta text-muted" style="font-size: 1.1rem;">
+                🕒 Ngày đăng: @Model.CreatedDate.ToString("dd/MM/yyyy") | 👁 Lượt xem: @Model.ViewCount
+            </p>
+            <div class="post-content border rounded p-3 bg-light mb-4" style="font-size: 1.125rem; line-height: 1.5; word-wrap: break-word;">
+                @Html.Raw(Model.Content)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row justify-content-start mt-4">
+    <div class="col-md-12 col-lg-10 col-xl-9">
+        <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary btn-lg rounded-pill px-4 py-2" style="font-size: 1rem; background-color: #f8f9fa; border-color: #ccc; transition: all 0.3s ease;">
+            &#8592; Trở về <!-- Mũi tên Unicode và chữ "Trở về" -->
+        </a>
+    </div>
+</div>
+
+<!-- Phần đánh giá bài viết -->
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-12 col-lg-10 col-xl-9">
+            <h5 class="fw-bold" style="font-size: 1rem;">⭐ Đánh giá bài viết</h5>
+            <div class="rating-container d-flex align-items-center my-2">
+                <span class="me-2">Đánh giá:</span>
+                <div class="rating" data-post-id="@Model.Id">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <span class="star" data-value="@i">&#9733;</span>
+                    }
+                </div>
+                
+
+
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Danh sách bình luận -->
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-12 col-lg-10 col-xl-9">
+            <h3 class="fw-bold" style="font-size: 1.25rem;">📢 Bình luận</h3>
+            <div id="comments-container" class="mt-3 border rounded p-3 bg-white shadow-sm" style="font-size: 0.875rem;">
+                <!-- Giảm kích thước chữ bình luận -->
+                <p class="text-muted">Đang tải bình luận...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Thêm Bình Luận -->
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-12 col-lg-10 col-xl-9">
+            <h5 class="fw-bold" style="font-size: 1rem;">📝 Viết bình luận</h5>
+            <div class="border rounded p-3 bg-white shadow-sm">
+                <form asp-action="Create" asp-controller="Comment" method="post">
+                    <input type="hidden" name="PostId" value="@Model.Id" />
+                   
+                    <div class="mb-3">
+                        <textarea name="Content" class="form-control" rows="3" placeholder="Nhập bình luận của bạn..." style="font-size: 0.875rem;" required></textarea> <!-- Chỉnh sửa kích thước textarea -->
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="font-size: 0.875rem;">Gửi Bình Luận</button> <!-- Giảm kích thước button -->
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@{
+    var userId = Context.Session.GetString("userId");
+}
+<input type="hidden" id="currentUserId" value="@userId" />
+
+<style>
+    .rating .star {
+        font-size: 24px;
+        color: #ccc;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+
+        .rating .star:hover,
+        .rating .star.active {
+            color: gold;
+        }
+
+</style>
+
+<script>
+    $(document).ready(function () {
+        loadComments();
+        loadAverageScore();
+        loadUserRating();
+
+        function loadComments() {
+            var postId = "@Model.Id";
+            $.ajax({
+                url: `https://localhost:7213/api/comments/post/${postId}`,
+                type: "GET",
+                dataType: "json",
+                success: function (comments) {
+                    var html = "";
+                    if (comments.length > 0) {
+                        comments.forEach(comment => {
+                            let userName = comment.user ? comment.user.userName : "Ẩn danh";
+                            html += `
+                                <div class="border-bottom pb-2 mb-3" style="font-size: 0.875rem;">
+                                    <h6 class="fw-bold text-primary">${userName}</h6>
+                                    <p class="mb-1">${comment.content}</p>
+                                    <small class="text-muted">${new Date(comment.commentTime).toLocaleString()}</small>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        html = "<p class='text-muted'>Chưa có bình luận nào.</p>";
+                    }
+                    $("#comments-container").html(html);
+                },
+                error: function (xhr) {
+                    console.error("Lỗi khi tải bình luận:", xhr.responseText);
+                    $("#comments-container").html("<p class='text-danger'>Lỗi khi tải bình luận.</p>");
+                }
+            });
+        }
+
+        function loadAverageScore() {
+        var postId = "@Model.Id";
+
+        $.ajax({
+            url: `https://localhost:7213/api/Rate/average/${postId}`,
+            type: "GET",
+            dataType: "json",
+            success: function (averageScore) {
+                $(".average-score").remove(); 
+                $(".rating-container").append(`
+                    <span class="average-score ms-2 fw-bold" style="font-size: 1.2rem; color: #f39c12;">
+                        ${averageScore.toFixed(1)} ⭐
+                    </span>
+                `);
+            },
+            error: function (xhr) {
+                console.error("Lỗi khi tải điểm trung bình:", xhr.responseText);
+            }
+        });
+    }
+
+        function loadUserRating() {
+            var postId = "@Model.Id";
+            var userId = "@userId"; // Lấy từ session
+
+            if (!userId || userId === "null") return;
+
+            $.ajax({
+                url: `https://localhost:7213/api/Rate/${userId}/${postId}`,
+                type: "GET",
+                dataType: "json",
+                success: function (rating) {
+                    if (rating && rating.score) {
+                        highlightStars($(".rating"), rating.score);
+                    }
+                },
+                error: function () {
+                    console.log("Người dùng chưa đánh giá bài viết này.");
+                }
+            });
+        }
+
+        function highlightStars(parent, value) {
+            parent.find(".star").each(function () {
+                $(this).toggleClass("active", $(this).data("value") <= value);
+            });
+        }
+
+        $(document).on("mouseover", ".rating .star", function () {
+            let value = $(this).data("value");
+            highlightStars($(this).parent(), value);
+        });
+
+        $(document).on("mouseleave", ".rating", function () {
+            loadUserRating();
+        });
+
+        $(document).on("click", ".rating .star", function () {
+            let postId = $(this).parent().data("post-id");
+            let ratingValue = $(this).data("value");
+            submitRating(postId, ratingValue);
+        });
+
+        function submitRating(postId, rating) {
+            var userId = "@userId";
+
+            if (!userId || userId === "null") {
+                alert("Bạn cần đăng nhập để đánh giá!");
+                return;
+            }
+
+            let dataToSend = {
+                userId: userId,
+                postId: postId,
+                score: rating
+            };
+
+            $.ajax({
+                url: "https://localhost:7213/api/Rate",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(dataToSend),
+                success: function () {
+                    alert("Cảm ơn bạn đã đánh giá!");
+                    highlightStars($(".rating"), rating);
+                    loadAverageScore(); // Cập nhật điểm trung bình sau khi đánh giá
+                },
+                error: function (xhr) {
+                    console.error("Lỗi khi gửi đánh giá:", xhr.responseText);
+                    alert("Lỗi khi gửi đánh giá. Vui lòng thử lại.");
+                }
+            });
+        }
+    });
+</script>
+
+
+
+

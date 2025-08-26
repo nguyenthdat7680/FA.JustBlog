@@ -1,0 +1,19 @@
+﻿@model FA.JustBlog.Application.Dtos.CategoryDto.CategoryDto
+@{
+    Layout = "_layoutAdmin";
+}
+<h2>Thêm Danh Mục</h2>
+
+@if (!string.IsNullOrEmpty(ViewBag.Error))
+{
+        <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label for="Name" class="form-label">Tên Danh Mục</label>
+        <input type="text" class="form-control" name="Name" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Thêm</button>
+    <a class="btn btn-secondary" asp-action="Index">Quay lại</a>
+</form>

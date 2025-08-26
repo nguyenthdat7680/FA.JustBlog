@@ -1,0 +1,28 @@
+﻿@model List<FA.JustBlog.Application.Dtos.PostDto.PostDto>
+
+@if (Model != null && Model.Any())
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            📌 Bài viết mới
+        </div>
+        <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+            @foreach (var post in Model)
+            {
+                <div class="mb-2">
+                    <a href="@Url.Action("Details", "Post", new { id = post.Id })" class="text-dark fw-bold d-block">
+                        @post.Title
+                    </a>
+                    <small class="text-muted">
+                        🕒 @post.CreatedDate.ToString("dd/MM/yyyy") - 👁 @post.ViewCount lượt xem
+                    </small>
+                </div>
+                <hr class="my-2" />
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">Không có bài viết nào.</div>
+}
